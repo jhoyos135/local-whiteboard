@@ -1,0 +1,3 @@
+# Preserve source and bundled documentation bytes across Windows checkouts.
+* -text whitespace=cr-at-eol
+*.png binary

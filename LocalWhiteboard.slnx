@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/Application/">
+    <Project Path="src/LocalWhiteboard/LocalWhiteboard.csproj" />
+    <Project Path="src/LocalWhiteboard.Core/LocalWhiteboard.Core.csproj" />
+    <Project Path="src/LocalWhiteboard.Storage/LocalWhiteboard.Storage.csproj" />
+  </Folder>
+  <Folder Name="/Verification/">
+    <Project Path="tests/LocalWhiteboard.BoardChecks/LocalWhiteboard.BoardChecks.csproj" />
+    <Project Path="tests/LocalWhiteboard.Core.Checks/LocalWhiteboard.Core.Checks.csproj" />
+    <Project Path="tests/LocalWhiteboard.Performance/LocalWhiteboard.Performance.csproj" />
+    <Project Path="tests/LocalWhiteboard.PrintChecks/LocalWhiteboard.PrintChecks.csproj" />
+    <Project Path="tests/LocalWhiteboard.Storage.Checks/LocalWhiteboard.Storage.Checks.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <RuntimeFrameworkVersion>10.0.15</RuntimeFrameworkVersion>
+    <ApplicationManifest>../../src/LocalWhiteboard/app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="LocalWhiteboard" HintPath="$(PackagedApplicationPath)/LocalWhiteboard.dll" />
+    <Reference Include="LocalWhiteboard.Core" HintPath="$(PackagedApplicationPath)/LocalWhiteboard.Core.dll" />
+    <Reference Include="LocalWhiteboard.Storage" HintPath="$(PackagedApplicationPath)/LocalWhiteboard.Storage.dll" />
+    <Reference Include="Microsoft.Data.Sqlite" HintPath="$(PackagedApplicationPath)/Microsoft.Data.Sqlite.dll" />
+    <Reference Include="SQLitePCLRaw.batteries_v2" HintPath="$(PackagedApplicationPath)/SQLitePCLRaw.batteries_v2.dll" />
+    <Reference Include="SQLitePCLRaw.core" HintPath="$(PackagedApplicationPath)/SQLitePCLRaw.core.dll" />
+    <Reference Include="SQLitePCLRaw.provider.e_sqlite3" HintPath="$(PackagedApplicationPath)/SQLitePCLRaw.provider.e_sqlite3.dll" />
+    <None Include="$(PackagedApplicationPath)/e_sqlite3.dll" Link="e_sqlite3.dll" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="RequireReleasedApplication" BeforeTargets="ResolveAssemblyReferences"
+          Condition="!Exists('$(PackagedApplicationPath)/LocalWhiteboard.dll')">
+    <Error Text="Set PackagedApplicationPath to the extracted Local Whiteboard release folder." />
+  </Target>
+</Project>

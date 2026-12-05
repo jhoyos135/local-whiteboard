@@ -1,0 +1,270 @@
+<Window x:Class="LocalWhiteboard.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:board="clr-namespace:LocalWhiteboard.Board"
+        Title="Local Whiteboard" Width="1260" Height="840" MinWidth="760" MinHeight="540"
+        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14"
+        Foreground="{DynamicResource Ink}" Background="{DynamicResource Shell}">
+    <Window.Resources>
+        <ContextMenu x:Key="NotebookMenu">
+            <MenuItem Header="_Open notebook" Tag="OpenNotebook" Click="RunAction"/>
+            <MenuItem Header="_Rename notebook…" Tag="RenameNotebook" Click="RunAction"/>
+            <MenuItem Header="_Duplicate notebook" Tag="DuplicateNotebook" Click="RunAction"/>
+            <Separator/>
+            <MenuItem Header="Move notebook to _Trash" Tag="TrashNotebook" Click="RunAction"/>
+            <MenuItem Header="_Restore notebook" Tag="RestoreNotebook" Click="RunAction"/>
+            <MenuItem Header="_Backups and recovery…" Tag="ManageBackups" Click="RunAction"/>
+        </ContextMenu>
+        <ContextMenu x:Key="PageMenu">
+            <MenuItem Header="_Rename page…" Tag="RenamePage" Click="RunAction"/>
+            <MenuItem Header="_Duplicate page" Tag="DuplicatePage" Click="RunAction"/>
+            <MenuItem Header="Move page _up" Tag="MoveUp" Click="RunAction"/>
+            <MenuItem Header="Move page _down" Tag="MoveDown" Click="RunAction"/>
+            <MenuItem Header="_Page setup…" Tag="PageSettings" Click="RunAction"/>
+            <Separator/>
+            <MenuItem Header="Move page to _Trash" Tag="TrashPage" Click="RunAction"/>
+            <MenuItem Header="_Restore pages…" Tag="RestorePages" Click="RunAction"/>
+        </ContextMenu>
+        <Style x:Key="ListRow" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="MinHeight" Value="44"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+            <Setter Property="AutomationProperties.Name" Value="{Binding Label}"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+            <EventSetter Event="PreviewMouseRightButtonDown" Handler="SelectContextRow"/>
+        </Style>
+    </Window.Resources>
+    <DockPanel LastChildFill="True">
+        <Menu x:Name="MainMenu" DockPanel.Dock="Top" Background="{DynamicResource Surface}" Foreground="{DynamicResource Ink}" Padding="10,3">
+            <MenuItem Header="_File">
+                <MenuItem Header="_Library" Tag="Library" Click="RunAction"/>
+                <MenuItem Header="_New notebook…" Tag="NewNotebook" Click="RunAction"/>
+                <MenuItem Header="_Import editable notebook…" Tag="ImportNotebook" Click="RunAction"/>
+                <Separator/>
+                <MenuItem Header="_Save now" InputGestureText="Ctrl+S" Tag="Save" Click="RunAction"/>
+                <MenuItem Header="_Export editable notebook…" Tag="ExportNotebook" Click="RunAction"/>
+                <MenuItem Header="Export _PNG…" Tag="ExportPng" Click="RunAction"/>
+                <MenuItem Header="_Print preview…" InputGestureText="Ctrl+P" Tag="Print" Click="RunAction"/>
+                <Separator/>
+                <MenuItem Header="_Backups and recovery…" Tag="ManageBackups" Click="RunAction"/>
+                <MenuItem Header="E_xit" Tag="Exit" Click="RunAction"/>
+            </MenuItem>
+            <MenuItem Header="_Edit" x:Name="EditMenu">
+                <MenuItem Header="_Undo" InputGestureText="Ctrl+Z" Tag="Undo" Click="RunAction"/>
+                <MenuItem Header="_Redo" InputGestureText="Ctrl+Y" Tag="Redo" Click="RunAction"/>
+                <Separator/>
+                <MenuItem Header="Cu_t" InputGestureText="Ctrl+X" Tag="Cut" Click="RunAction"/>
+                <MenuItem Header="_Copy" InputGestureText="Ctrl+C" Tag="Copy" Click="RunAction"/>
+                <MenuItem Header="_Paste" InputGestureText="Ctrl+V" Tag="Paste" Click="RunAction"/>
+                <MenuItem Header="_Duplicate selection" InputGestureText="Ctrl+D" Tag="Clone" Click="RunAction"/>
+                <MenuItem Header="_Delete selection" InputGestureText="Delete" Tag="DeleteSelection" Click="RunAction"/>
+                <MenuItem Header="Toggle _lock" Tag="Lock" Click="RunAction"/>
+                <MenuItem Header="_Transform selection…" Tag="Transform" Click="RunAction"/>
+                <MenuItem Header="Edit selected te_xt…" Tag="EditText" Click="RunAction"/>
+            </MenuItem>
+            <MenuItem Header="_Notebook" x:Name="NotebookEditorMenu">
+                <MenuItem Header="_Rename notebook…" Tag="RenameNotebook" Click="RunAction"/>
+                <MenuItem Header="_Add page" Tag="AddPage" Click="RunAction"/>
+                <MenuItem Header="Rename _page…" Tag="RenamePage" Click="RunAction"/>
+                <MenuItem Header="_Duplicate page" Tag="DuplicatePage" Click="RunAction"/>
+                <MenuItem Header="Move page _up" Tag="MoveUp" Click="RunAction"/>
+                <MenuItem Header="Move page do_wn" Tag="MoveDown" Click="RunAction"/>
+                <MenuItem Header="Page _setup…" Tag="PageSettings" Click="RunAction"/>
+                <MenuItem Header="Move page to _Trash" Tag="TrashPage" Click="RunAction"/>
+                <MenuItem Header="Restore pages…" Tag="RestorePages" Click="RunAction"/>
+            </MenuItem>
+            <MenuItem Header="_Insert" x:Name="InsertMenu">
+                <MenuItem Header="_Image…" Tag="Image" Click="RunAction"/>
+                <MenuItem Header="_Text box…" Tag="InsertText" Click="RunAction"/>
+                <MenuItem Header="_Shape…" Tag="InsertShape" Click="RunAction"/>
+            </MenuItem>
+            <MenuItem Header="_View" x:Name="ViewMenu">
+                <MenuItem x:Name="FitPageMenu" Header="_Fit page" InputGestureText="Ctrl+0" Tag="FitPage" Click="RunAction"/>
+                <MenuItem Header="Fit _width" InputGestureText="Ctrl+Shift+0" Tag="FitWidth" Click="RunAction"/>
+                <MenuItem Header="_Actual size" InputGestureText="Ctrl+1" Tag="ActualSize" Click="RunAction"/>
+                <MenuItem Header="Zoom _in" InputGestureText="Ctrl++" Tag="ZoomIn" Click="RunAction"/>
+                <MenuItem Header="Zoom _out" InputGestureText="Ctrl+-" Tag="ZoomOut" Click="RunAction"/>
+                <Separator/>
+                <MenuItem x:Name="PageStripMenu" Header="Show _pages" IsCheckable="True" IsChecked="True" Tag="TogglePages" Click="RunAction"/>
+                <MenuItem Header="Switch _toolbar side" Tag="ToolbarSide" Click="RunAction"/>
+                <MenuItem Header="_Full-screen writing" InputGestureText="F11" Tag="FullScreen" Click="RunAction"/>
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="_Keyboard and tools" Tag="Help" Click="RunAction"/>
+                <MenuItem Header="Open _data folder" Tag="DataFolder" Click="RunAction"/>
+            </MenuItem>
+        </Menu>
+
+        <Grid>
+            <Grid x:Name="LibraryView" Margin="34,24,34,24">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <StackPanel>
+                    <TextBlock Text="LOCAL WHITEBOARD" Foreground="{DynamicResource Accent}" FontWeight="Bold" FontSize="13"/>
+                    <TextBlock Text="Your notebooks" FontWeight="SemiBold" FontSize="38" Margin="0,2,0,16"/>
+                </StackPanel>
+                <WrapPanel Grid.Row="1" Margin="0,0,0,10">
+                    <Button Content="+ New notebook" Style="{StaticResource PrimaryButton}" Tag="NewNotebook" Click="RunAction" Margin="0,0,6,6"/>
+                    <Button Content="Import notebook" Tag="ImportNotebook" Click="RunAction" Margin="0,0,6,6"/>
+                    <Button Content="Open selected" Tag="OpenNotebook" Click="RunAction" Margin="0,0,6,6"/>
+                    <Button Content="Notebook actions ▾" Tag="LibraryActions" Click="RunAction" ContextMenu="{StaticResource NotebookMenu}" Margin="0,0,6,6"/>
+                    <ToggleButton x:Name="LibraryTrash" Content="Trash" Click="LibraryFilterChanged" Margin="0,0,16,6"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <TextBox x:Name="LibrarySearch" Width="220" MinHeight="44" AutomationProperties.Name="Search notebook titles"
+                                 ToolTip="Search notebook titles" TextChanged="LibraryFilterChanged"/>
+                        <TextBlock Text="Search titles" Foreground="{DynamicResource Muted}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </WrapPanel>
+                <ListBox x:Name="NotebookList" Grid.Row="2" Background="{DynamicResource Surface}"
+                         BorderBrush="{DynamicResource BorderTone}" AutomationProperties.Name="Notebook library"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.VirtualizationMode="Recycling"
+                         MouseDoubleClick="OpenNotebookDoubleClick" KeyDown="OpenNotebookKey">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource ListRow}">
+                            <Setter Property="ContextMenu" Value="{StaticResource NotebookMenu}"/>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid MinHeight="82" Loaded="NotebookCardLoaded" DataContextChanged="NotebookCardChanged">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="72"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <Border Margin="4" Background="{DynamicResource Desk}" CornerRadius="3">
+                                    <Image Source="{Binding Cover}" Stretch="Uniform" Margin="3"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0">
+                                    <TextBlock Text="{Binding Label}" FontSize="19" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Detail}" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock x:Name="LibraryHint" Grid.Row="3" Margin="0,12,0,0" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+            </Grid>
+
+            <Grid x:Name="EditorView" Visibility="Collapsed">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <Border x:Name="EditorHeader" Background="{DynamicResource Surface}" Padding="14,8" BorderBrush="{DynamicResource BorderTone}" BorderThickness="0,0,0,1">
+                    <DockPanel LastChildFill="True">
+                        <Button Content="← Library" Tag="Library" Click="RunAction"/>
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                            <Button x:Name="RetryButton" Content="Retry save" Tag="Retry" Click="RunAction" Visibility="Collapsed"/>
+                            <Button x:Name="RecoveryButton" Content="Save recovery copy…" Tag="ExportRecovery" Click="RunAction" Visibility="Collapsed"/>
+                            <TextBlock x:Name="SaveStatus" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="Save status" Margin="12,0,2,0"
+                                       VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/>
+                        </StackPanel>
+                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="NotebookHeading" FontSize="20" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="PageHeading" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition x:Name="PageColumn" Width="192"/>
+                        <ColumnDefinition x:Name="LeftToolsColumn" Width="0"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition x:Name="RightToolsColumn" Width="162"/>
+                    </Grid.ColumnDefinitions>
+                    <DockPanel x:Name="PageStrip" Grid.Column="0" Background="{DynamicResource Shell}" Margin="0" LastChildFill="True">
+                        <StackPanel DockPanel.Dock="Top" Margin="10,8">
+                            <TextBlock Text="Pages" FontWeight="SemiBold" FontSize="16" Margin="3,2,0,8"/>
+                            <UniformGrid Columns="2">
+                                <Button Content="+ Page" Tag="AddPage" Click="RunAction" AutomationProperties.Name="Add page"/>
+                                <Button Content="Actions ▾" Padding="6,4" Tag="PageActions" Click="RunAction" ContextMenu="{StaticResource PageMenu}" AutomationProperties.Name="Page actions"/>
+                            </UniformGrid>
+                        </StackPanel>
+                        <ListBox x:Name="PageList" Background="Transparent" BorderThickness="0" Margin="7,0"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 VirtualizingPanel.VirtualizationMode="Recycling"
+                                 SelectionChanged="PageSelectionChanged" AutomationProperties.Name="Notebook pages">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem" BasedOn="{StaticResource ListRow}">
+                                    <Setter Property="ContextMenu" Value="{StaticResource PageMenu}"/>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Loaded="PageCardLoaded" DataContextChanged="PageCardChanged">
+                                        <Border Height="87" Background="{DynamicResource Desk}" CornerRadius="3" Margin="1,0,1,6">
+                                            <Image Source="{Binding Cover}" Margin="4"/>
+                                        </Border>
+                                        <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                    <Border Grid.Column="2" Background="{DynamicResource Desk}" ClipToBounds="True">
+                        <board:BoardSurface x:Name="Board" Focusable="True" AutomationProperties.Name="Drawing surface"
+                                            AutomationProperties.HelpText="Drag an object with the mouse to move it. Press V for Select, or Control and Left or Right to select an object from the keyboard."
+                                            AllowDrop="True" DragOver="BoardDragOver" Drop="BoardDrop"/>
+                    </Border>
+                    <ScrollViewer x:Name="Toolbar" Grid.Column="3" Background="{DynamicResource Shell}" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="8,9,3,10">
+                            <TextBlock Text="Tools" FontWeight="SemiBold" FontSize="16" Margin="3,1,0,8"/>
+                            <UniformGrid x:Name="ToolButtons" Columns="2">
+                                <ToggleButton Content="Pen" Tag="Pen" IsChecked="True" Click="ChooseTool"/>
+                                <ToggleButton Content="Marker" Padding="4,2" Tag="Highlighter" Click="ChooseTool" AutomationProperties.Name="Highlighter"/>
+                                <ToggleButton Content="Select" Tag="Select" Click="ChooseTool" AutomationProperties.Name="Select and move"
+                                              ToolTip="Click an object to select it or drag to move it (V)"/>
+                                <ToggleButton Content="Pan" Tag="Pan" Click="ChooseTool" ToolTip="Drag to pan the canvas"/>
+                                <ToggleButton Content="Erase" Tag="PartialEraser" Click="ChooseTool" AutomationProperties.Name="Partial eraser"/>
+                                <ToggleButton Content="Stroke" Tag="StrokeEraser" Click="ChooseTool" AutomationProperties.Name="Whole stroke eraser"/>
+                                <ToggleButton Content="Lasso" Tag="Lasso" Click="ChooseTool"/>
+                                <ToggleButton Content="Area" Tag="RectangleSelect" Click="ChooseTool" AutomationProperties.Name="Rectangular selection"
+                                              ToolTip="Drag a rectangle around several objects"/>
+                                <ToggleButton Content="Text" Tag="Text" Click="ChooseTool"/>
+                                <ToggleButton Content="Line" Tag="Line" Click="ChooseTool"/>
+                                <ToggleButton Content="Arrow" Tag="Arrow" Click="ChooseTool"/>
+                                <ToggleButton Content="Box" Tag="Rectangle" Click="ChooseTool" AutomationProperties.Name="Rectangle shape"/>
+                                <ToggleButton Content="Ellipse" Tag="Ellipse" Click="ChooseTool"/>
+                            </UniformGrid>
+                            <Button Content="Insert image…" Tag="Image" Click="RunAction" Margin="0,2,6,9"/>
+                            <TextBlock Text="Color and width" FontWeight="SemiBold" Margin="3,3,0,4"/>
+                            <ComboBox x:Name="InkColors" Margin="0,0,6,6" SelectionChanged="BrushChanged" AutomationProperties.Name="Ink color"/>
+                            <Button Content="Custom color…" Tag="CustomColor" Click="RunAction" Margin="0,0,6,6"/>
+                            <Slider x:Name="InkWidth" Margin="1,0,6,3" Minimum="0.5" Maximum="36" Value="2.5" SmallChange="0.5" LargeChange="2"
+                                    AutomationProperties.Name="Brush width" ValueChanged="BrushChanged"/>
+                            <ComboBox x:Name="BrushPresets" Margin="0,0,6,6" SelectionChanged="BrushPresetChanged" AutomationProperties.Name="Brush preset"/>
+                            <TextBlock Text="Smoothing" Margin="3,4,0,1"/>
+                            <Slider x:Name="InkSmoothing" Margin="1,0,6,3" Minimum="0" Maximum="1" Value="0.2" SmallChange="0.05" LargeChange="0.1"
+                                    AutomationProperties.Name="Stroke smoothing" ValueChanged="BrushChanged"/>
+                            <TextBlock Text="Eraser size" Margin="3,4,0,1"/>
+                            <Slider x:Name="EraserWidth" Margin="1,0,6,7" Minimum="4" Maximum="96" Value="22" SmallChange="2" LargeChange="8"
+                                    AutomationProperties.Name="Eraser diameter" ValueChanged="BrushChanged"/>
+                            <CheckBox x:Name="TouchEnabled" Content="Touch navigation" IsChecked="True" Margin="2,3,0,7" Click="BrushChanged"/>
+                            <CheckBox x:Name="FingerInk" Content="Finger drawing" Margin="2,3,0,4" Click="BrushChanged"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+
+                <Border Grid.Row="2" Background="{DynamicResource Surface}" Padding="10,2"
+                        BorderBrush="{DynamicResource BorderTone}" BorderThickness="0,1,0,0">
+                    <DockPanel LastChildFill="True">
+                        <TextBlock x:Name="FocusSaveStatus" DockPanel.Dock="Top" HorizontalAlignment="Left" Margin="4,0,4,2"
+                                   Foreground="{DynamicResource Muted}" AutomationProperties.LiveSetting="Polite" Visibility="Collapsed"/>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Content="−" Tag="ZoomOut" Click="RunAction" AutomationProperties.Name="Zoom out"/>
+                            <TextBlock x:Name="ZoomStatus" Text="100%" Width="54" TextAlignment="Center" VerticalAlignment="Center"/>
+                            <Button Content="+" Tag="ZoomIn" Click="RunAction" AutomationProperties.Name="Zoom in"/>
+                            <Button x:Name="FitPageButton" Content="Fit" Tag="FitPage" Click="RunAction" AutomationProperties.Name="Fit entire page"/>
+                            <Button x:Name="FullscreenButton" Content="Full screen" Tag="FullScreen" Click="RunAction"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Pages" Tag="TogglePages" Click="RunAction" AutomationProperties.Name="Show or hide pages"/>
+                            <Button x:Name="UndoButton" Content="Undo" Tag="Undo" Click="RunAction"/>
+                            <Button x:Name="RedoButton" Content="Redo" Tag="Redo" Click="RunAction"/>
+                            <TextBlock x:Name="SelectionStatus" Margin="4,0" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"
+                                       TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>
